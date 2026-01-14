@@ -1,0 +1,27 @@
+John Doe
+Data Scientist
+Sydney, Australia
+john.doe@example.com
+
+SUMMARY
+Experienced Data Scientist with 5 years of experience in machine learning, statistical modeling, and data visualization. Proven track record of delivering actionable insights and building predictive models to drive business growth.
+
+EXPERIENCE
+Senior Data Scientist | Tech Corp | Sydney
+2020 - Present
+- Led a team of 4 data scientists to build recommendation engines increasing sales by 15%.
+- Developed and deployed NLP models for customer sentiment analysis.
+- Optimized SQL queries reducing data retrieval time by 40%.
+
+Data Analyst | Data Biz | Melbourne
+2018 - 2020
+- Analyzed large datasets using Python and Pandas to identify market trends.
+- Created interactive dashboards in Tableau for executive reporting.
+- Collaborated with marketing teams to optimize ad spend efficiency.
+
+EDUCATION
+Master of Data Science | University of Sydney | 2017
+Bachelor of Computer Science | UNSW | 2015
+
+SKILLS
+Python, SQL, Machine Learning, TensorFlow, AWS, Tableau, Git

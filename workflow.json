@@ -1,0 +1,236 @@
+{
+    "name": "AI Job Application Assistant",
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "trigger-manual",
+            "name": "Manual Trigger",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [
+                240,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "cronExpression",
+                            "expression": "0 9 * * *"
+                        }
+                    ]
+                }
+            },
+            "id": "trigger-schedule",
+            "name": "Schedule Trigger",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1,
+            "position": [
+                240,
+                140
+            ]
+        },
+        {
+            "parameters": {
+                "filePath": "/Users/raghavkirpekar/Documents/Projects/n8n_testing/assets/master_resume_sample.txt",
+                "dataPropertyName": "resume_data"
+            },
+            "id": "read-resume",
+            "name": "Read Master Resume",
+            "type": "n8n-nodes-base.readBinaryFile",
+            "typeVersion": 1,
+            "position": [
+                460,
+                220
+            ]
+        },
+        {
+            "parameters": {
+                "url": "https://serpapi.com/search.json",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpQueryAuth",
+                "options": {},
+                "queryParametersUi": {
+                    "parameter": [
+                        {
+                            "name": "engine",
+                            "value": "google_jobs"
+                        },
+                        {
+                            "name": "q",
+                            "value": "Data Scientist Sydney"
+                        },
+                        {
+                            "name": "hl",
+                            "value": "en"
+                        },
+                        {
+                            "name": "api_key",
+                            "value": "YOUR_SERPAPI_KEY"
+                        }
+                    ]
+                }
+            },
+            "id": "serpapi-search",
+            "name": "Search Jobs (SerpApi)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 3,
+            "position": [
+                680,
+                220
+            ],
+            "credentials": {
+                "httpQueryAuth": {
+                    "id": "SERPAPI_CREDENTIALS_ID",
+                    "name": "SerpApi Credentials"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "batchSize": 1,
+                "options": {}
+            },
+            "id": "split-batches",
+            "name": "Split In Batches",
+            "type": "n8n-nodes-base.splitInBatches",
+            "typeVersion": 2,
+            "position": [
+                900,
+                220
+            ]
+        },
+        {
+            "parameters": {
+                "modelId": "gemini-pro",
+                "prompt": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "My Resume:\n{{ $node[\"Read Master Resume\"].json[\"resume_data\"] }}\n\nJob Description:\n{{ $json[\"description\"] }}\n\nTask:\n1. Rewrite my professional summary and experience bullets to match this job.\n2. Write a 300-word cover letter.\n\nOutput JSON format:\n{\n  \"tailored_resume\": \"...\",\n  \"cover_letter\": \"...\"\n}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "ai-tailor",
+            "name": "AI Tailor (Gemini)",
+            "type": "n8n-nodes-base.googleGeminiChat",
+            "typeVersion": 1,
+            "position": [
+                1120,
+                220
+            ],
+            "credentials": {
+                "googleGeminiApi": {
+                    "id": "GOOGLE_GEMINI_CREDENTIALS_ID",
+                    "name": "Google Gemini Account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "authentication": "googleApi",
+                "sheetId": "YOUR_GOOGLE_SHEET_ID",
+                "range": "A:G",
+                "options": {}
+            },
+            "id": "sheets-append",
+            "name": "Save to Google Sheets",
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 3,
+            "position": [
+                1340,
+                220
+            ],
+            "credentials": {
+                "googleApi": {
+                    "id": "GOOGLE_SHEETS_CREDENTIALS_ID",
+                    "name": "Google Sheets Account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Manual Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Read Master Resume",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Read Master Resume",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read Master Resume": {
+            "main": [
+                [
+                    {
+                        "node": "Search Jobs (SerpApi)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Search Jobs (SerpApi)": {
+            "main": [
+                [
+                    {
+                        "node": "Split In Batches",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Split In Batches": {
+            "main": [
+                [
+                    {
+                        "node": "AI Tailor (Gemini)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Tailor (Gemini)": {
+            "main": [
+                [
+                    {
+                        "node": "Save to Google Sheets",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Save to Google Sheets": {
+            "main": [
+                [
+                    {
+                        "node": "Split In Batches",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {}
+}
